@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taxi Express Montréal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:#0a0a0a; --yellow:#FFD000; --yellow-dark:#E6BB00;
+    --white:#ffffff; --gray:#1a1a1a; --text-muted:#888;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Outfit',sans-serif;background:var(--black);color:var(--white);overflow-x:hidden;}
+
+  /* LANG TOGGLE */
+  .lang-toggle{display:flex;align-items:center;gap:0.3rem;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:100px;padding:0.25rem 0.4rem;}
+  .lang-btn{padding:0.25rem 0.65rem;border-radius:100px;border:none;font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all 0.2s;background:transparent;color:#888;}
+  .lang-btn.active{background:var(--yellow);color:var(--black);}
+
+  /* NAV */
+  nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(10,10,10,0.92);backdrop-filter:blur(12px);border-bottom:2px solid var(--yellow);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:64px;}
+  .nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--yellow);letter-spacing:2px;}
+  .nav-logo span{color:var(--white);}
+  .nav-links{display:flex;gap:2rem;list-style:none;}
+  .nav-links a{color:var(--white);text-decoration:none;font-size:0.9rem;font-weight:500;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;}
+  .nav-links a:hover{color:var(--yellow);}
+  .nav-right{display:flex;align-items:center;gap:1rem;}
+  .nav-phone{background:var(--yellow);color:var(--black);padding:0.5rem 1.2rem;border-radius:4px;font-weight:700;font-size:0.95rem;letter-spacing:1px;text-decoration:none;transition:background 0.2s;}
+  .nav-phone:hover{background:var(--yellow-dark);}
+
+  /* HERO */
+  #hero{min-height:100vh;display:flex;align-items:center;padding:80px 5% 40px;position:relative;overflow:hidden;}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(255,208,0,0.08) 0%,transparent 70%),linear-gradient(135deg,#0a0a0a 0%,#111 100%);}
+  .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,208,0,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,208,0,0.04) 1px,transparent 1px);background-size:50px 50px;}
+  .hero-content{position:relative;z-index:1;max-width:620px;}
+  .hero-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(255,208,0,0.1);border:1px solid rgba(255,208,0,0.3);padding:0.4rem 1rem;border-radius:100px;font-size:0.8rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:1.5rem;animation:fadeUp 0.6s ease both;}
+  .hero-badge::before{content:'';width:8px;height:8px;background:var(--yellow);border-radius:50%;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.3);}}
+  .hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,8vw,7rem);line-height:0.95;letter-spacing:2px;animation:fadeUp 0.6s 0.1s ease both;}
+  .hero-title .yellow{color:var(--yellow);}
+  .hero-subtitle{font-size:1.15rem;color:#aaa;line-height:1.7;margin:1.5rem 0 2.5rem;font-weight:300;animation:fadeUp 0.6s 0.2s ease both;}
+  .hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;animation:fadeUp 0.6s 0.3s ease both;}
+  .btn-primary{background:var(--yellow);color:var(--black);padding:1rem 2rem;border-radius:6px;font-weight:700;font-size:1rem;letter-spacing:1px;text-decoration:none;text-transform:uppercase;transition:transform 0.2s,background 0.2s;display:inline-flex;align-items:center;gap:0.5rem;}
+  .btn-primary:hover{background:var(--yellow-dark);transform:translateY(-2px);}
+  .btn-outline{border:2px solid rgba(255,255,255,0.2);color:var(--white);padding:1rem 2rem;border-radius:6px;font-weight:600;font-size:1rem;letter-spacing:1px;text-decoration:none;text-transform:uppercase;transition:border-color 0.2s,transform 0.2s;display:inline-flex;align-items:center;gap:0.5rem;}
+  .btn-outline:hover{border-color:var(--yellow);color:var(--yellow);transform:translateY(-2px);}
+  .hero-stats{display:flex;gap:3rem;margin-top:3.5rem;animation:fadeUp 0.6s 0.4s ease both;}
+  .stat-num{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--yellow);line-height:1;}
+  .stat-label{font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;}
+  .hero-car{position:absolute;right:5%;bottom:10%;font-size:12rem;opacity:0.06;animation:float 6s ease-in-out infinite;user-select:none;}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-20px) rotate(-5deg);}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+  /* PHONE BANNER */
+  .phone-banner{background:var(--yellow);padding:1.5rem 5%;display:flex;align-items:center;justify-content:center;gap:1.5rem;flex-wrap:wrap;}
+  .phone-banner-text{font-size:1.1rem;font-weight:600;color:var(--black);text-transform:uppercase;letter-spacing:2px;}
+  .phone-banner-number{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--black);letter-spacing:3px;text-decoration:none;transition:opacity 0.2s;}
+  .phone-banner-number:hover{opacity:0.7;}
+  .phone-banner-sub{font-size:0.85rem;color:rgba(0,0,0,0.6);font-weight:500;}
+
+  /* SECTIONS */
+  section{padding:6rem 5%;}
+  .section-tag{font-size:0.75rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--yellow);margin-bottom:0.75rem;}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4rem);letter-spacing:2px;line-height:1;margin-bottom:1rem;}
+  .section-desc{color:#888;font-size:1rem;line-height:1.8;max-width:500px;}
+
+  /* TARIFS */
+  #tarifs{background:var(--gray);}
+  .tarifs-header{margin-bottom:3rem;}
+  .tarifs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem;}
+  .tarif-card{background:var(--black);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:2rem;transition:border-color 0.3s,transform 0.3s;position:relative;overflow:hidden;}
+  .tarif-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--yellow);transform:scaleX(0);transform-origin:left;transition:transform 0.3s;}
+  .tarif-card:hover{border-color:rgba(255,208,0,0.3);transform:translateY(-4px);}
+  .tarif-card:hover::before{transform:scaleX(1);}
+  .tarif-icon{font-size:2rem;margin-bottom:1rem;}
+  .tarif-name{font-weight:700;font-size:1rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:0.5rem;}
+  .tarif-price{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;color:var(--yellow);line-height:1;}
+  .tarif-price span{font-family:'Outfit',sans-serif;font-size:1rem;color:#888;font-weight:400;}
+  .tarif-desc{font-size:0.85rem;color:#666;margin-top:0.75rem;line-height:1.6;}
+  .tarif-includes{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,0.06);}
+  .tarif-includes li{list-style:none;font-size:0.85rem;color:#aaa;padding:0.3rem 0;display:flex;align-items:center;gap:0.5rem;}
+  .tarif-includes li::before{content:'✓';color:var(--yellow);font-weight:700;}
+
+  /* RESERVATION */
+  #reservation{background:var(--black);}
+  .reservation-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:start;}
+  .reservation-info .highlight{background:rgba(255,208,0,0.08);border-left:3px solid var(--yellow);padding:1.5rem;border-radius:0 8px 8px 0;margin-top:2rem;}
+  .highlight p{font-size:0.9rem;color:#bbb;line-height:1.7;}
+  .highlight strong{color:var(--yellow);}
+  .form-card{background:var(--gray);border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:2.5rem;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .form-group{margin-bottom:1.25rem;}
+  .form-group label{display:block;font-size:0.8rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#888;margin-bottom:0.5rem;}
+  .form-group input,.form-group select,.form-group textarea{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:0.9rem 1rem;color:var(--white);font-family:'Outfit',sans-serif;font-size:0.95rem;transition:border-color 0.2s,background 0.2s;outline:none;-webkit-appearance:none;}
+  .form-group select option{background:#1a1a1a;}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--yellow);background:rgba(255,208,0,0.04);}
+  .form-group textarea{resize:vertical;min-height:80px;}
+  .form-submit{width:100%;background:var(--yellow);color:var(--black);border:none;cursor:pointer;padding:1.1rem;border-radius:8px;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:background 0.2s,transform 0.2s;margin-top:0.5rem;}
+  .form-submit:hover{background:var(--yellow-dark);transform:translateY(-2px);}
+  .form-note{text-align:center;font-size:0.8rem;color:#555;margin-top:1rem;}
+  .success-msg{display:none;background:rgba(255,208,0,0.1);border:1px solid var(--yellow);border-radius:8px;padding:1.5rem;text-align:center;margin-top:1rem;color:var(--yellow);font-weight:600;}
+
+  /* ZONE */
+  #zone{background:var(--gray);}
+  .zone-layout{display:grid;grid-template-columns:1fr 1.2fr;gap:4rem;align-items:center;}
+  .zone-list{margin-top:2rem;display:flex;flex-direction:column;gap:0.75rem;}
+  .zone-item{display:flex;align-items:center;gap:1rem;background:rgba(255,208,0,0.06);border:1px solid rgba(255,208,0,0.12);border-radius:8px;padding:0.9rem 1.2rem;font-weight:500;transition:background 0.2s;}
+  .zone-item:hover{background:rgba(255,208,0,0.12);}
+  .zone-dot{width:10px;height:10px;background:var(--yellow);border-radius:50%;flex-shrink:0;}
+  .map-container{border-radius:16px;overflow:hidden;border:2px solid rgba(255,208,0,0.2);height:420px;position:relative;}
+  .map-container iframe{width:100%;height:100%;border:none;filter:grayscale(80%) invert(10%) contrast(1.1);}
+  .map-overlay{position:absolute;top:1rem;left:1rem;background:rgba(10,10,10,0.9);border:1px solid var(--yellow);padding:0.6rem 1rem;border-radius:6px;font-size:0.8rem;font-weight:600;color:var(--yellow);letter-spacing:1px;}
+
+  /* FOOTER */
+  footer{background:var(--black);border-top:2px solid rgba(255,208,0,0.15);padding:3rem 5% 2rem;text-align:center;}
+  .footer-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--yellow);letter-spacing:3px;margin-bottom:0.5rem;}
+  .footer-sub{color:#555;font-size:0.85rem;margin-bottom:2rem;}
+  .footer-links{display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;margin-bottom:2rem;}
+  .footer-links a{color:#666;text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+  .footer-links a:hover{color:var(--yellow);}
+  .footer-copy{color:#333;font-size:0.8rem;}
+
+  /* WHATSAPP */
+  .whatsapp-float{position:fixed;bottom:2rem;right:2rem;z-index:999;display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem;}
+  .whatsapp-bubble{background:var(--black);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:0.75rem 1rem;font-size:0.82rem;color:#ccc;max-width:200px;text-align:right;box-shadow:0 8px 30px rgba(0,0,0,0.5);opacity:0;transform:translateY(10px) scale(0.95);transition:opacity 0.3s,transform 0.3s;pointer-events:none;}
+  .whatsapp-bubble strong{color:#25D366;display:block;margin-bottom:0.2rem;}
+  .whatsapp-bubble.visible{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+  .whatsapp-btn{width:60px;height:60px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,0.45);text-decoration:none;transition:transform 0.25s,box-shadow 0.25s;animation:waPop 0.5s 1.5s cubic-bezier(0.175,0.885,0.32,1.275) both;position:relative;}
+  .whatsapp-btn:hover{transform:scale(1.12);box-shadow:0 6px 28px rgba(37,211,102,0.6);}
+  .whatsapp-btn .wa-ping{position:absolute;top:0;right:0;width:16px;height:16px;background:var(--yellow);border-radius:50%;border:2px solid var(--black);animation:waPing 2s 2s infinite;}
+  @keyframes waPop{from{opacity:0;transform:scale(0);}to{opacity:1;transform:scale(1);}}
+  @keyframes waPing{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.4);opacity:0.6;}}
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    .nav-links{display:none;}
+    .reservation-layout,.zone-layout{grid-template-columns:1fr;gap:2.5rem;}
+    .form-row{grid-template-columns:1fr;}
+    .hero-stats{gap:2rem;}
+    .hero-car{display:none;}
+    .map-container{height:300px;}
+    .nav-right{gap:0.5rem;}
+    .nav-phone{font-size:0.8rem;padding:0.4rem 0.8rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Taxi <span>Express</span></div>
+  <ul class="nav-links">
+    <li><a href="#tarifs" data-fr="Tarifs" data-en="Rates">Tarifs</a></li>
+    <li><a href="#reservation" data-fr="Réserver" data-en="Book">Réserver</a></li>
+    <li><a href="#zone" data-fr="Zone" data-en="Zone">Zone</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('fr')">FR</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+    <a href="tel:+15141234567" class="nav-phone">📞 (514) 431-1080</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge" data-fr="🟢 Disponible maintenant — Montréal" data-en="🟢 Available now — Montreal">🟢 Disponible maintenant — Montréal</div>
+    <h1 class="hero-title">
+      <span data-fr="VOTRE TAXI" data-en="YOUR TRUSTED">VOTRE TAXI</span><br>
+      <span class="yellow">MONTRÉAL</span><br>
+      <span data-fr="DE CONFIANCE" data-en="MONTREAL TAXI">DE CONFIANCE</span>
+    </h1>
+    <p class="hero-subtitle"
+       data-fr="Rapide, fiable et ponctuel. Disponible 24h/7j pour tous vos déplacements à Montréal et ses environs. Un seul appel suffit."
+       data-en="Fast, reliable and on time. Available 24/7 for all your rides in Montreal and surroundings. One call is all it takes.">
+      Rapide, fiable et ponctuel. Disponible 24h/7j pour tous vos déplacements à Montréal et ses environs. Un seul appel suffit.
+    </p>
+    <div class="hero-ctas">
+      <a href="#reservation" class="btn-primary" data-fr="🚖 Réserver maintenant" data-en="🚖 Book Now">🚖 Réserver maintenant</a>
+      <a href="tel:+15144311080" class="btn-outline" data-fr="📞 Appeler directement" data-en="📞 Call Directly">📞 Appeler directement</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">24/7</div><div class="stat-label" data-fr="Disponible" data-en="Available">Disponible</div></div>
+      <div><div class="stat-num">5★</div><div class="stat-label" data-fr="Service client" data-en="Customer Service">Service client</div></div>
+      <div><div class="stat-num">15min</div><div class="stat-label" data-fr="Arrivée rapide" data-en="Fast Arrival">Arrivée rapide</div></div>
+    </div>
+  </div>
+  <div class="hero-car">🚕</div>
+</section>
+
+<!-- PHONE BANNER -->
+<div class="phone-banner">
+  <span class="phone-banner-text" data-fr="📞 Appelez-nous directement —" data-en="📞 Call us directly —">📞 Appelez-nous directement —</span>
+  <a href="tel:+15144311080" class="phone-banner-number">(514) 431-1080</a>
+  <span class="phone-banner-sub" data-fr="Disponible 24h/7j · Réponse immédiate" data-en="Available 24/7 · Immediate response">Disponible 24h/7j · Réponse immédiate</span>
+</div>
+
+<!-- TARIFS -->
+<section id="tarifs">
+  <div class="tarifs-header">
+    <div class="section-tag" data-fr="// Nos prix" data-en="// Our Rates">// Nos prix</div>
+    <h2 class="section-title" data-fr="TARIFS CLAIRS,<br>AUCUNE SURPRISE" data-en="CLEAR RATES,<br>NO SURPRISES">TARIFS CLAIRS,<br>AUCUNE SURPRISE</h2>
+    <p class="section-desc" data-fr="Prix fixes transparents. Ce que vous voyez est ce que vous payez." data-en="Transparent flat rates. What you see is what you pay.">Prix fixes transparents. Ce que vous voyez est ce que vous payez.</p>
+  </div>
+  <div class="tarifs-grid">
+    <div class="tarif-card">
+      <div class="tarif-icon">🏙️</div>
+      <div class="tarif-name" data-fr="Trajet en ville" data-en="City Ride">Trajet en ville</div>
+      <div class="tarif-price">$15 <span data-fr="départ + $1.85/km" data-en="base + $1.85/km">départ + $1.85/km</span></div>
+      <div class="tarif-desc" data-fr="Pour tous vos déplacements à l'intérieur de Montréal." data-en="For all your trips within the city of Montreal.">Pour tous vos déplacements à l'intérieur de Montréal.</div>
+      <ul class="tarif-includes">
+        <li data-fr="Île de Montréal" data-en="Island of Montreal">Île de Montréal</li>
+        <li data-fr="Bagages inclus" data-en="Luggage included">Bagages inclus</li>
+        <li data-fr="Climatisation" data-en="Air conditioning">Climatisation</li>
+      </ul>
+    </div>
+    <div class="tarif-card">
+      <div class="tarif-icon">✈️</div>
+      <div class="tarif-name" data-fr="Aéroport YUL" data-en="YUL Airport">Aéroport YUL</div>
+      <div class="tarif-price">$50 <span data-fr="prix fixe" data-en="flat rate">prix fixe</span></div>
+      <div class="tarif-desc" data-fr="Transfert depuis/vers l'Aéroport Montréal-Trudeau." data-en="Transfer to/from Montreal-Trudeau International Airport.">Transfert depuis/vers l'Aéroport Montréal-Trudeau.</div>
+      <ul class="tarif-includes">
+        <li data-fr="Prix tout inclus" data-en="All-inclusive price">Prix tout inclus</li>
+        <li data-fr="Suivi des vols" data-en="Flight tracking">Suivi des vols</li>
+        <li data-fr="Aide aux bagages" data-en="Baggage assistance">Aide aux bagages</li>
+      </ul>
+    </div>
+    <div class="tarif-card">
+      <div class="tarif-icon">🌙</div>
+      <div class="tarif-name" data-fr="Nuit / Weekend" data-en="Night / Weekend">Nuit / Weekend</div>
+      <div class="tarif-price">+10% <span data-fr="supplément" data-en="surcharge">supplément</span></div>
+      <div class="tarif-desc" data-fr="Entre 23h et 5h et les week-ends & jours fériés." data-en="Between 11 PM and 5 AM, weekends & public holidays.">Entre 23h et 5h et les week-ends & jours fériés.</div>
+      <ul class="tarif-includes">
+        <li data-fr="23h – 6h" data-en="11 PM – 5 AM">23h – 5h</li>
+        <li data-fr="Samedis & dimanches" data-en="Saturdays & Sundays">Samedis & dimanches</li>
+        <li data-fr="Jours fériés" data-en="Public holidays">Jours fériés</li>
+      </ul>
+    </div>
+    <div class="tarif-card">
+      <div class="tarif-icon">🏘️</div>
+      <div class="tarif-name" data-fr="Banlieue" data-en="Suburbs">Banlieue</div>
+      <div class="tarif-price">$30+ <span data-fr="selon distance" data-en="by distance">selon distance</span></div>
+      <div class="tarif-desc" data-fr="Laval, Longueuil, Rive-Nord, Rive-Sud et plus." data-en="Laval, Longueuil, North Shore, South Shore and more.">Laval, Longueuil, Rive-Nord, Rive-Sud et plus.</div>
+      <ul class="tarif-includes">
+        <li data-fr="Devis gratuit" data-en="Free quote">Devis gratuit</li>
+        <li data-fr="Prix fixe négociable" data-en="Negotiable flat rate">Prix fixe négociable</li>
+        <li data-fr="Aller-retour disponible" data-en="Round trip available">Aller-retour disponible</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+  <div class="reservation-layout">
+    <div class="reservation-info">
+      <div class="section-tag" data-fr="// Réservation" data-en="// Booking">// Réservation</div>
+      <h2 class="section-title" data-fr="RÉSERVEZ EN<br>2 MINUTES" data-en="BOOK IN<br>2 MINUTES">RÉSERVEZ EN<br>2 MINUTES</h2>
+      <p class="section-desc"
+         data-fr="Remplissez le formulaire et nous vous confirmons votre course immédiatement par SMS ou appel."
+         data-en="Fill out the form and we will confirm your ride immediately by SMS or phone call.">
+         Remplissez le formulaire et nous vous confirmons votre course immédiatement par SMS ou appel.
+      </p>
+      <div class="highlight">
+        <p>⚡ <strong data-fr="Confirmation rapide" data-en="Fast Confirmation">Confirmation rapide</strong> — <span data-fr="Vous recevrez une confirmation dans les 5 minutes." data-en="You will receive a confirmation within 5 minutes.">Vous recevrez une confirmation dans les 5 minutes.</span></p>
+        <br>
+        <p id="highlightCall" data-fr="📞 Préférez-vous appeler ? Composez le <strong>(514) 431-1080</strong> pour une réservation instantanée." data-en="📞 Prefer to call? Dial <strong>(514) 123-4567</strong> for an instant booking.">📞 Préférez-vous appeler ? Composez le <strong>(514) 123-4567</strong> pour une réservation instantanée.</p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <form id="reservationForm">
+        <input type="hidden" name="_subject" value="🚖 Nouvelle réservation — Taxi Express Montréal">
+        <input type="hidden" name="_replyto" value="">
+        <div class="form-row">
+          <div class="form-group">
+            <label data-fr="Prénom" data-en="First Name">Prénom</label>
+            <input type="text" name="prenom" id="inputPrenom" placeholder="Jean" required>
+          </div>
+          <div class="form-group">
+            <label data-fr="Nom" data-en="Last Name">Nom</label>
+            <input type="text" name="nom" id="inputNom" placeholder="Tremblay" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-fr="Téléphone" data-en="Phone">Téléphone</label>
+            <input type="tel" name="telephone" placeholder="(514) 000-0000" required>
+          </div>
+          <div class="form-group">
+            <label data-fr="Courriel" data-en="Email">Courriel</label>
+            <input type="email" name="courriel" id="inputEmail" placeholder="your@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-fr="Adresse de départ" data-en="Pickup Address">Adresse de départ</label>
+          <input type="text" name="depart" id="inputDepart" placeholder="123 Rue Ste-Catherine, Montréal" required>
+        </div>
+        <div class="form-group">
+          <label data-fr="Adresse d'arrivée" data-en="Drop-off Address">Adresse d'arrivée</label>
+          <input type="text" name="arrivee" id="inputArrivee" placeholder="YUL Airport / Destination..." required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-fr="Date" data-en="Date">Date</label>
+            <input type="date" name="date" required>
+          </div>
+          <div class="form-group">
+            <label data-fr="Heure" data-en="Time">Heure</label>
+            <input type="time" name="heure" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-fr="Passagers" data-en="Passengers">Passagers</label>
+            <select name="passagers" id="selectPassagers">
+              <option data-fr="1 passager" data-en="1 passenger">1 passager</option>
+              <option data-fr="2 passagers" data-en="2 passengers">2 passagers</option>
+              <option data-fr="3 passagers" data-en="3 passengers">3 passagers</option>
+              <option data-fr="4 passagers" data-en="4 passengers">4 passagers</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label data-fr="Type de course" data-en="Ride Type">Type de course</label>
+            <select name="type_course" id="selectType">
+              <option data-fr="Trajet en ville" data-en="City Ride">Trajet en ville</option>
+              <option data-fr="Aéroport YUL" data-en="YUL Airport">Aéroport YUL</option>
+              <option data-fr="Banlieue" data-en="Suburbs">Banlieue</option>
+              <option data-fr="Autre" data-en="Other">Autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-fr="Notes (optionnel)" data-en="Notes (optional)">Notes (optionnel)</label>
+          <textarea name="notes" id="textareaNotes" placeholder="Bagages, besoins particuliers, point de repère..."></textarea>
+        </div>
+        <button type="submit" class="form-submit" id="submitBtn" data-fr="🚖 Envoyer ma réservation" data-en="🚖 Send My Booking">🚖 Envoyer ma réservation</button>
+        <p class="form-note" data-fr="🔒 Vos informations sont confidentielles et sécurisées" data-en="🔒 Your information is confidential and secure">🔒 Vos informations sont confidentielles et sécurisées</p>
+      </form>
+      <div class="success-msg" id="successMsg"
+           data-fr="✅ Réservation envoyée ! Nous vous contactons dans les 5 prochaines minutes pour confirmer."
+           data-en="✅ Booking sent! We will contact you within 5 minutes to confirm.">
+        ✅ Réservation envoyée ! Nous vous contactons dans les 5 prochaines minutes pour confirmer.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONE -->
+<section id="zone">
+  <div class="zone-layout">
+    <div>
+      <div class="section-tag" data-fr="// Couverture" data-en="// Coverage">// Couverture</div>
+      <h2 class="section-title" data-fr="ZONES<br>DESSERVIES" data-en="SERVICE<br>AREAS">ZONES<br>DESSERVIES</h2>
+      <p class="section-desc" data-fr="Nous couvrons Montréal et ses grandes couronnes. Contactez-nous pour toute destination." data-en="We cover Montreal and its surrounding areas. Contact us for any destination.">Nous couvrons Montréal et ses grandes couronnes. Contactez-nous pour toute destination.</p>
+      <div class="zone-list">
+        <div class="zone-item"><div class="zone-dot"></div><span data-fr="Île de Montréal (tous arrondissements)" data-en="Island of Montreal (all boroughs)">Île de Montréal (tous arrondissements)</span></div>
+        <div class="zone-item"><div class="zone-dot"></div><span data-fr="Aéroport Montréal-Trudeau (YUL)" data-en="Montreal-Trudeau Airport (YUL)">Aéroport Montréal-Trudeau (YUL)</span></div>
+        <div class="zone-item"><div class="zone-dot"></div><span data-fr="Laval & Rive-Nord" data-en="Laval & North Shore">Laval & Rive-Nord</span></div>
+        <div class="zone-item"><div class="zone-dot"></div><span data-fr="Longueuil & Rive-Sud" data-en="Longueuil & South Shore">Longueuil & Rive-Sud</span></div>
+        <div class="zone-item"><div class="zone-dot"></div><span data-fr="Saint-Lambert · Brossard · Boucherville" data-en="Saint-Lambert · Brossard · Boucherville">Saint-Lambert · Brossard · Boucherville</span></div>
+        <div class="zone-item"><div class="zone-dot"></div><span data-fr="Autres destinations sur demande" data-en="Other destinations upon request">Autres destinations sur demande</span></div>
+      </div>
+    </div>
+    <div class="map-container">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d178829.49788786386!2d-73.89642299!3d45.55880795!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4cc91a541c64b70d%3A0x654e3138211fefef!2sMontreal%2C%20QC!5e0!3m2!1sfr!2sca!4v1710000000000!5m2!1sfr!2sca" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map-overlay">📍 Montréal & Environs</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">TAXI EXPRESS</div>
+  <div class="footer-sub" data-fr="Montréal, Québec, Canada · Disponible 24h/7j" data-en="Montreal, Quebec, Canada · Available 24/7">Montréal, Québec, Canada · Disponible 24h/7j</div>
+  <div class="footer-links">
+    <a href="#hero" data-fr="Accueil" data-en="Home">Accueil</a>
+    <a href="#tarifs" data-fr="Tarifs" data-en="Rates">Tarifs</a>
+    <a href="#reservation" data-fr="Réserver" data-en="Book">Réserver</a>
+    <a href="#zone" data-fr="Zone" data-en="Zone">Zone</a>
+    <a href="tel:+15144311080">(514) 431-1080</a>
+  </div>
+  <div class="footer-copy" data-fr="© 2026 Taxi Express Montréal. Tous droits réservés." data-en="© 2026 Taxi Express Montreal. All rights reserved.">© 2026 Taxi Express Montréal. Tous droits réservés.</div>
+</footer>
+
+<!-- WHATSAPP -->
+<div class="whatsapp-float">
+  <div class="whatsapp-bubble" id="waBubble">
+    <strong>💬 WhatsApp</strong>
+    <span id="waBubbleText" data-fr="Écrivez-nous pour réserver rapidement !" data-en="Message us to book quickly!">Écrivez-nous pour réserver rapidement !</span>
+  </div>
+  <a href="https://wa.me/15141234567?text=Bonjour%20Taxi%20Express%20!%20Je%20voudrais%20r%C3%A9server%20un%20taxi." target="_blank" class="whatsapp-btn" id="waBtn" aria-label="WhatsApp">
+    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+    <div class="wa-ping"></div>
+  </a>
+</div>
+
+<script>
+  let currentLang = 'fr';
+
+  /* ── LANGUAGE SWITCHER ── */
+  function setLang(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+
+    // Update all simple text elements
+    document.querySelectorAll('[data-fr][data-en]').forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (!val) return;
+      if (val.includes('<')) { el.innerHTML = val; }
+      else { el.textContent = val; }
+    });
+
+    // Section titles need innerHTML for <br>
+    document.querySelectorAll('.section-title[data-fr]').forEach(el => {
+      el.innerHTML = el.getAttribute('data-' + lang);
+    });
+
+    // Update select option texts
+    document.querySelectorAll('select option[data-fr]').forEach(opt => {
+      opt.textContent = opt.getAttribute('data-' + lang);
+    });
+
+    // Update placeholders
+    const ph = {
+      fr: { depart:'123 Rue Ste-Catherine, Montréal', arrivee:'Aéroport YUL / Destination...', notes:'Bagages, besoins particuliers, point de repère...' },
+      en: { depart:'123 Ste-Catherine St, Montreal', arrivee:'YUL Airport / Destination...', notes:'Luggage, special needs, landmark...' }
+    };
+    if(document.getElementById('inputDepart')) document.getElementById('inputDepart').placeholder = ph[lang].depart;
+    if(document.getElementById('inputArrivee')) document.getElementById('inputArrivee').placeholder = ph[lang].arrivee;
+    if(document.getElementById('textareaNotes')) document.getElementById('textareaNotes').placeholder = ph[lang].notes;
+
+    // Update WhatsApp link
+    document.getElementById('waBtn').href = lang === 'en'
+      ? 'https://wa.me/15141234567?text=Hello%20Taxi%20Express!%20I%20would%20like%20to%20book%20a%20taxi.'
+      : 'https://wa.me/15141234567?text=Bonjour%20Taxi%20Express%20!%20Je%20voudrais%20r%C3%A9server%20un%20taxi.';
+
+    // Toggle button states
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent === lang.toUpperCase());
+    });
+  }
+
+  /* ── WHATSAPP BUBBLE ── */
+  const waBtn = document.getElementById('waBtn');
+  const waBubble = document.getElementById('waBubble');
+  let bubbleShown = false;
+  setTimeout(() => {
+    waBubble.classList.add('visible'); bubbleShown = true;
+    setTimeout(() => { waBubble.classList.remove('visible'); bubbleShown = false; }, 5000);
+  }, 3000);
+  waBtn.addEventListener('mouseenter', () => waBubble.classList.add('visible'));
+  waBtn.addEventListener('mouseleave', () => { if (!bubbleShown) waBubble.classList.remove('visible'); });
+
+  /* ── DATE MIN ── */
+  const dateInput = document.querySelector('input[type="date"]');
+  if (dateInput) {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+    dateInput.value = today;
+  }
+
+  /* ── FORM SUBMIT — Formspree → mondirmino123@gmail.com ── */
+  document.getElementById('reservationForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = currentLang === 'fr' ? '⏳ Envoi en cours...' : '⏳ Sending...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('https://formspree.io/f/mdalqeka', {
+        method: 'POST',
+        body: new FormData(this),
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        this.style.display = 'none';
+        const msg = document.getElementById('successMsg');
+        msg.textContent = msg.getAttribute('data-' + currentLang);
+        msg.style.display = 'block';
+      } else {
+        btn.textContent = currentLang === 'fr' ? '❌ Erreur — Appelez le (514) 431-1080' : '❌ Error — Call (514) 431-1080';
+        btn.disabled = false;
+      }
+    } catch {
+      btn.textContent = currentLang === 'fr' ? '❌ Erreur réseau — Appelez le (514) 431-1080' : '❌ Network error — Call (514) 431-1080';
+      btn.disabled = false;
+    }
+  });
+
+  /* ── NAV HIGHLIGHT ── */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+    navLinks.forEach(a => { a.style.color = a.getAttribute('href') === '#' + current ? 'var(--yellow)' : ''; });
+  });
+</script>
+</body>
+</html>
